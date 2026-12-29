@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:pdf/pdf.dart';
@@ -69,8 +70,20 @@ class _MainScreenState extends State<MainScreen> {
 
   Future<void> _printPDF(String title) async {
     final pdf = pw.Document();
+    final logoBytes = await rootBundle.load('logo.jpg');
+    final logoImage = pw.MemoryImage(logoBytes.buffer.asUint8List());
+
     pdf.addPage(pw.Page(build: (ctx) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-      pw.Text('UNIVERSITÉ AMAR TELIDJI DE LAGHOUAT - LGP', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14)),
+      pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        children: [
+          pw.Image(logoImage, width: 55, height: 55),
+          pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
+            pw.Text('UNIVERSITÉ AMAR TELIDJI DE LAGHOUAT', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 12)),
+            pw.Text('Laboratoire de Génie des Procédés (LGP)', style: const pw.TextStyle(fontSize: 11)),
+          ]),
+        ],
+      ),
       pw.Divider(),
       pw.SizedBox(height: 20),
       pw.Text(title, style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
@@ -99,7 +112,13 @@ class _MainScreenState extends State<MainScreen> {
       appBar: AppBar(
         backgroundColor: const Color(0xFF0F4C3A),
         foregroundColor: Colors.white,
-        title: Text(ar ? 'مخابر هندسة الطرائق' : 'LGP Laghouat'),
+        title: Row(
+          children: [
+            ClipRRect(borderRadius: BorderRadius.circular(6), child: Image.asset('logo.jpg', height: 36)),
+            const SizedBox(width: 10),
+            Expanded(child: Text(ar ? 'مخابر هندسة الطرائق' : 'LGP Laghouat', overflow: TextOverflow.ellipsis)),
+          ],
+        ),
         actions: [
           DropdownButton<String>(
             value: widget.role,
@@ -166,3 +185,4 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 }
+
